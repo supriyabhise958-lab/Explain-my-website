@@ -1,0 +1,272 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>AOD Fitness Pro - Perfect Final</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root { --primary: #007BFF; --success: #28a745; --danger: #dc3545; --dark: #212529; }
+        * { box-sizing: border-box; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; background-color: #f4f7f6; overflow-x: hidden; padding-bottom: 30px; }
+
+        /* Touch Feel Animation */
+        .nav-pill, .menu-item, .student-card, .btn-save, .row-btn, .btn-action {
+            transition: transform 0.1s ease;
+        }
+        .nav-pill:active, .menu-item:active, .student-card:active, .btn-save:active, .row-btn:active {
+            transform: scale(0.96);
+            background-color: rgba(0,0,0,0.05) !important;
+        }
+
+        /* Layout */
+        .top-bar { width: 100%; height: 70px; background: var(--primary); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; position: fixed; top: 0; z-index: 1200; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .app-title { color: white; font-weight: 700; font-size: 20px; letter-spacing: 1px; }
+        
+        .category-wrapper { position: fixed; top: 70px; width: 100%; background: white; z-index: 1100; padding: 12px 0; display: flex; justify-content: space-around; border-bottom: 1px solid #eee; }
+        .nav-pill { display: flex; flex-direction: column; align-items: center; color: #888; border: none; background: none; flex: 1; }
+        .nav-pill i { font-size: 20px; }
+        .nav-pill span { font-size: 11px; font-weight: 600; margin-top: 4px; }
+        .nav-pill.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
+
+        .main-container { padding: 165px 16px 20px; display: flex; flex-direction: column; gap: 15px; }
+
+        /* Cards */
+        .student-card { border-radius: 20px; padding: 18px; color: white; position: relative; background: linear-gradient(135deg, #1a73e8 0%, #0056b3 100%); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .red-card { background: linear-gradient(135deg, #d93025 0%, #b3261e 100%); }
+        .wait-card { background: linear-gradient(135deg, #6c757d 0%, #495057 100%); }
+        .card-header h2 { margin: 0; font-size: 19px; }
+        .card-header p { margin: 6px 0; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+
+        .icon-row { display: flex; gap: 12px; margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px; }
+        .row-btn { width: 45px; height: 45px; background: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .btn-wa { color: #25D366; } .btn-call { color: var(--primary); } .btn-sms { color: #FF9800; } .btn-map { color: #EA4335; }
+        .btn-action { margin-left: auto; color: #333; background: #eee; border: none; width: 45px; border-radius: 12px; }
+
+        /* Sidebar Drawer */
+        .side-drawer { position: fixed; top: 0; right: -300px; width: 285px; height: 100%; background: #fff; z-index: 2500; transition: 0.3s ease; padding: 25px; box-shadow: -5px 0 25px rgba(0,0,0,0.15); }
+        .side-drawer.open { right: 0; }
+        .menu-header { border-bottom: 2px solid #f4f7f6; padding-bottom: 15px; margin-bottom: 15px; font-weight: 700; color: var(--primary); font-size: 20px; }
+        .menu-item { padding: 14px 10px; border-bottom: 1px solid #f9f9f9; display: flex; align-items: center; gap: 15px; color: #444; }
+        .menu-item i { color: var(--primary); width: 25px; }
+
+        /* Modals */
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: none; z-index: 2000; backdrop-filter: blur(3px); }
+        .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; width: 90%; max-width: 420px; padding: 25px; border-radius: 20px; display: none; z-index: 6000; max-height: 85vh; overflow-y: auto; }
+        
+        .btn-save { background: var(--primary); color: white; border: none; padding: 15px; width: 100%; border-radius: 12px; font-weight: 600; margin-top: 15px; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px; margin-top: 10px; }
+        .days-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; background: #f9f9f9; padding: 10px; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <header class="top-bar">
+        <div class="app-title">AOD FITNESS PRO</div>
+        <div onclick="toggleDrawer(true)"><i class="fas fa-bars" style="color:white; font-size:24px;"></i></div>
+    </header>
+
+    <nav class="category-wrapper">
+        <button class="nav-pill" id="pill-pickup" onclick="setTab('pickup', this)"><i class="fas fa-route"></i><span>Pickup</span></button>
+        <button class="nav-pill" id="pill-wait" onclick="setTab('wait', this)"><i class="fas fa-clock"></i><span>Wait List</span></button>
+        <button class="nav-pill" id="pill-cancel" onclick="setTab('cancel', this)"><i class="fas fa-user-slash"></i><span>Cancelled</span></button>
+    </nav>
+
+    <main class="main-container" id="listContainer"></main>
+
+    <div class="overlay" id="overlay" onclick="closeAll()"></div>
+
+    <div class="side-drawer" id="drawer">
+        <div class="menu-header">Menu Options</div>
+        <div class="menu-item" onclick="openAdd()"><i class="fas fa-user-plus"></i> Add New Student</div>
+        <div class="menu-item" onclick="openEditList()"><i class="fas fa-user-edit"></i> Manage Students</div>
+        <div class="menu-item" onclick="openModal('waModal')"><i class="fab fa-whatsapp"></i> WhatsApp Setup</div>
+        <div class="menu-item" onclick="openModal('smsModal')"><i class="fas fa-comment-dots"></i> SMS Setup</div>
+        <div class="menu-item" onclick="downloadTodayPDF()"><i class="fas fa-file-pdf"></i> Today's Report</div>
+        <div class="menu-item" onclick="downloadMonthlyPDF()"><i class="fas fa-history"></i> Monthly History</div>
+    </div>
+
+    <div class="modal" id="studentModal">
+        <h3>Student Details</h3>
+        <input type="hidden" id="editId">
+        <input type="text" id="sName" placeholder="Name">
+        <input type="tel" id="sPhone" placeholder="Mobile Number">
+        <input type="text" id="sArea" placeholder="Pickup Area">
+        <input type="time" id="sTime">
+        <div class="days-grid" id="daysBox">
+            <label><input type="checkbox" value="Monday"> Mon</label>
+            <label><input type="checkbox" value="Tuesday"> Tue</label>
+            <label><input type="checkbox" value="Wednesday"> Wed</label>
+            <label><input type="checkbox" value="Thursday"> Thu</label>
+            <label><input type="checkbox" value="Friday"> Fri</label>
+            <label><input type="checkbox" value="Saturday"> Sat</label>
+            <label><input type="checkbox" value="Sunday"> Sun</label>
+        </div>
+        <button class="btn-save" onclick="openConfirm()">SAVE STUDENT</button>
+    </div>
+
+    <div class="modal" id="confirmModal" style="text-align:center;">
+        <h3>Confirm Save?</h3>
+        <p>Details save karne ke liye 'Yes' par click karein.</p>
+        <button class="btn-save" onclick="saveStudent()">YES, SAVE</button>
+        <button class="btn-save" style="background:#666;" onclick="closeModal('confirmModal')">CANCEL</button>
+    </div>
+
+    <div class="modal" id="waModal">
+        <h3>WhatsApp Template</h3>
+        <textarea id="waTxt" rows="4"></textarea>
+        <button class="btn-save" onclick="saveTemplate('wa')">SAVE WA</button>
+    </div>
+    <div class="modal" id="smsModal">
+        <h3>SMS Template</h3>
+        <textarea id="smsTxt" rows="4"></textarea>
+        <button class="btn-save" onclick="saveTemplate('sms')">SAVE SMS</button>
+    </div>
+    <div class="modal" id="editListModal">
+        <h3>Manage Students</h3>
+        <div id="editListItems"></div>
+        <button class="btn-save" onclick="closeAll()" style="background:#666;">CLOSE</button>
+    </div>
+
+    <script>
+        let students = JSON.parse(localStorage.getItem('aod_pro_students')) || [];
+        let cancelledData = JSON.parse(localStorage.getItem('aod_pro_cancel')) || { date: "", ids: [] };
+        let waTemp = localStorage.getItem('aod_pro_wa') || "Hi {name}, gaadi pickup ke liye aa rahi hai.";
+        let smsTemp = localStorage.getItem('aod_pro_sms') || "Hi {name}, be ready!";
+        let activeTab = localStorage.getItem('aod_last_tab') || 'pickup';
+
+        function checkDate() {
+            const today = new Date().toDateString();
+            if (cancelledData.date !== today) {
+                cancelledData = { date: today, ids: [] };
+                localStorage.setItem('aod_pro_cancel', JSON.stringify(cancelledData));
+            }
+        }
+
+        function setTab(tab, el) {
+            activeTab = tab;
+            localStorage.setItem('aod_last_tab', tab);
+            document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+            if(el) el.classList.add('active');
+            else document.getElementById(`pill-${tab}`).classList.add('active');
+            render();
+        }
+
+        function render() {
+            const container = document.getElementById('listContainer');
+            container.innerHTML = '';
+            const today = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(new Date());
+
+            students.sort((a,b) => a.time.localeCompare(b.time)).forEach(s => {
+                const isScheduled = s.days.includes(today);
+                const isCancelled = cancelledData.ids.includes(s.id);
+                let show = (activeTab === 'pickup' && isScheduled && !isCancelled) || 
+                           (activeTab === 'wait' && !isScheduled) || 
+                           (activeTab === 'cancel' && isScheduled && isCancelled);
+
+                if (show) {
+                    const card = document.createElement('div');
+                    card.className = `student-card ${activeTab === 'cancel' ? 'red-card' : (activeTab === 'wait' ? 'wait-card' : '')}`;
+                    
+                    let content = `
+                        <div class="card-header">
+                            <h2>${s.name}</h2>
+                            <p><i class="far fa-clock"></i> ${s.time}</p>
+                            <p><i class="fas fa-map-marker-alt"></i> ${s.area || 'No Area'}</p>
+                        </div>`;
+
+                    if(activeTab === 'wait') {
+                        content += `<div style="margin-top:10px; font-size:12px; opacity:0.8;">Days: ${s.days.join(', ')}</div>`;
+                    } else {
+                        content += `
+                        <div class="icon-row">
+                            <a href="tel:${s.phone}" class="row-btn btn-call"><i class="fas fa-phone-alt"></i></a>
+                            <a href="https://wa.me/91${s.phone}?text=${encodeURIComponent(waTemp.replace('{name}', s.name))}" target="_blank" class="row-btn btn-wa"><i class="fab fa-whatsapp"></i></a>
+                            <a href="sms:${s.phone}?body=${encodeURIComponent(smsTemp.replace('{name}', s.name))}" class="row-btn btn-sms"><i class="fas fa-comment-dots"></i></a>
+                            <a href="http://maps.google.com/?q=${encodeURIComponent(s.area)}" target="_blank" class="row-btn btn-map"><i class="fas fa-location-arrow"></i></a>
+                            <button onclick="event.stopPropagation(); toggleCancel(${s.id})" class="btn-action">
+                                <i class="fas ${activeTab === 'cancel' ? 'fa-undo' : 'fa-times'}"></i>
+                            </button>
+                        </div>`;
+                    }
+                    card.innerHTML = content;
+                    container.appendChild(card);
+                }
+            });
+        }
+
+        function toggleCancel(id) {
+            if (cancelledData.ids.includes(id)) cancelledData.ids = cancelledData.ids.filter(i => i !== id);
+            else cancelledData.ids.push(id);
+            localStorage.setItem('aod_pro_cancel', JSON.stringify(cancelledData));
+            render();
+        }
+
+        function openAdd() { 
+            document.getElementById('editId').value = ''; 
+            document.getElementById('sName').value = ''; 
+            document.querySelectorAll('#daysBox input').forEach(c => c.checked = false);
+            openModal('studentModal'); 
+        }
+
+        function openConfirm() {
+            if(!document.getElementById('sName').value) return alert("Fill Name!");
+            openModal('confirmModal');
+        }
+
+        function saveStudent() {
+            const id = document.getElementById('editId').value;
+            const data = {
+                id: id ? Number(id) : Date.now(),
+                name: document.getElementById('sName').value,
+                phone: document.getElementById('sPhone').value,
+                area: document.getElementById('sArea').value,
+                time: document.getElementById('sTime').value,
+                days: Array.from(document.querySelectorAll('#daysBox input:checked')).map(c => c.value)
+            };
+            if(id) students[students.findIndex(x => x.id == id)] = data;
+            else students.push(data);
+            localStorage.setItem('aod_pro_students', JSON.stringify(students));
+            closeAll(); render();
+        }
+
+        function openEditList() {
+            const list = document.getElementById('editListItems');
+            list.innerHTML = students.map(s => `<div style="display:flex; justify-content:space-between; padding:10px; border-bottom:1px solid #eee;">
+                <span>${s.name}</span>
+                <span><i class="fas fa-edit" onclick="editStu(${s.id})" style="color:var(--primary); margin-right:15px;"></i>
+                <i class="fas fa-trash" onclick="deleteStu(${s.id})" style="color:var(--danger);"></i></span>
+            </div>`).join('');
+            openModal('editListModal');
+        }
+
+        function editStu(id) {
+            const s = students.find(x => x.id === id);
+            document.getElementById('editId').value = s.id;
+            document.getElementById('sName').value = s.name;
+            document.getElementById('sPhone').value = s.phone;
+            document.getElementById('sArea').value = s.area;
+            document.getElementById('sTime').value = s.time;
+            document.querySelectorAll('#daysBox input').forEach(c => c.checked = s.days.includes(c.value));
+            closeModal('editListModal'); openModal('studentModal');
+        }
+
+        function deleteStu(id) { if(confirm("Delete?")) { students = students.filter(s => s.id !== id); localStorage.setItem('aod_pro_students', JSON.stringify(students)); openEditList(); render(); } }
+        function saveTemplate(type) {
+            if(type === 'wa') localStorage.setItem('aod_pro_wa', document.getElementById('waTxt').value);
+            else localStorage.setItem('aod_pro_sms', document.getElementById('smsTxt').value);
+            closeAll();
+        }
+
+        function toggleDrawer(v) { document.getElementById('drawer').classList.toggle('open', v); document.getElementById('overlay').style.display = v ? 'block' : 'none'; }
+        function openModal(id) { document.getElementById(id).style.display = 'block'; document.getElementById('overlay').style.display = 'block'; toggleDrawer(false); }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function closeAll() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); document.getElementById('overlay').style.display = 'none'; toggleDrawer(false); }
+
+        window.onload = () => { checkDate(); setTab(activeTab, null); };
+    </script>
+</body>
+</html>
